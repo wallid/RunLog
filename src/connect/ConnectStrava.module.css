@@ -1,0 +1,244 @@
+/*
+ * The Strava way in.
+ *
+ * Strava's orange and this project's accent are the same hex, which is a
+ * coincidence and an awkward one: a solid orange button here would read as the
+ * page's own primary action rather than as somebody else's brand. So the button
+ * is the one place on this screen that goes solid, and everything of the page's
+ * own around it stays outlined — the drop box, the demo button — which is the
+ * distinction the eye actually uses.
+ */
+
+.offer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  text-align: center;
+}
+
+.connect {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 11px 20px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: #fc5200;
+  color: #ffffff;
+  font-size: 0.92rem;
+  font-weight: 640;
+  letter-spacing: var(--tracking-heading);
+  box-shadow: var(--shadow-control);
+  transition:
+    background var(--duration-quick) var(--ease-out),
+    box-shadow var(--duration-quick) var(--ease-out);
+}
+
+/* Strava's own hover, not the page's: this control belongs to them. */
+.connect:hover:not(:disabled) {
+  background: #e04800;
+  box-shadow: var(--shadow-control-hover);
+}
+
+.connect:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.connectMark {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.note {
+  max-width: 34rem;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.error {
+  margin: 0;
+  color: var(--accent-ink);
+  font-size: 0.85rem;
+}
+
+/*
+ * The list, once connected.
+ *
+ * A card rather than a bare list, and the same card the library list sits in
+ * further down the page, because they are the same kind of thing: runs to pick
+ * from. What differs is where they came from, and the foot of the card says so.
+ */
+.panel {
+  width: 100%;
+  margin-top: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-card);
+  text-align: left;
+}
+
+.panelHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.panelTitle {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 640;
+  letter-spacing: var(--tracking-heading);
+  color: var(--text-primary);
+}
+
+.disconnect {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.disconnect:hover {
+  color: var(--text-primary);
+}
+
+.empty {
+  margin: 0 0 var(--space-3);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.runs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  /* A hairline between rows rather than a gap: the rows are one list to scan
+     down, and space between them would make each read as its own card. */
+  border-top: 1px solid var(--border);
+}
+
+.runs > li {
+  border-bottom: 1px solid var(--border);
+}
+
+.run {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "name action"
+    "facts action";
+  align-items: center;
+  gap: 2px var(--space-3);
+  width: 100%;
+  padding: var(--space-3) var(--space-2);
+  border: none;
+  background: none;
+  text-align: left;
+  transition: background var(--duration-quick) var(--ease-out);
+}
+
+.run:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+.run:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.runName {
+  grid-area: name;
+  color: var(--text-primary);
+  font-size: 0.92rem;
+  font-weight: 600;
+  /* A Strava title is whatever somebody typed, and some of them are essays. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.runFacts {
+  grid-area: facts;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Visible on hover and focus on a pointer, always visible on a touch screen —
+   there is no hover to reveal it there, and a row with no visible action reads
+   as a heading. */
+.runAction {
+  grid-area: action;
+  flex: none;
+  color: var(--accent-ink);
+  font-size: 0.8rem;
+  font-weight: 620;
+  opacity: 0;
+  transition: opacity var(--duration-quick) var(--ease-out);
+}
+
+.run:hover .runAction,
+.run:focus-visible .runAction {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .runAction {
+    opacity: 1;
+  }
+}
+
+.panelFoot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.more {
+  padding: 7px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 620;
+}
+
+.more:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.more:disabled {
+  opacity: 0.55;
+}
+
+.attribution {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.attribution a {
+  color: inherit;
+  text-underline-offset: 3px;
+}

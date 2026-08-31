@@ -106,6 +106,12 @@ Drop in a `.fit` or `.gpx` file, or press **See a demo run**.
 
 A local build sends nothing anywhere.
 
+Runs can also be pulled straight from Strava instead of hunting for the file. It
+asks only to read your activities, and the run itself goes from Strava to your
+browser without passing through this project. The feature is off unless the
+build is told where its sign-in service is —
+[`connect/README.md`](connect/README.md) sets that up in two commands.
+
 ## Reading further
 
 | | |
@@ -113,6 +119,7 @@ A local build sends nothing anywhere.
 | [**Architecture**](docs/ARCHITECTURE.md) | How a file becomes a page: the parsers, the pipeline, the widget contract, and how to add a widget |
 | [**Design decisions**](docs/DESIGN.md) | The choices with plausible alternatives, and why each went the way it did |
 | [**Privacy**](docs/PRIVACY.md) | Everything that talks to a server, in full — including exactly what sharing sends |
+| [**Strava import**](connect/README.md) | Pulling runs from Strava into the page, and the read-only service behind it |
 | [**Contributing**](CONTRIBUTING.md) | Setup and the trunk-based flow |
 | [**Conventions**](CONVENTIONS.md) | Commit-message format |
 

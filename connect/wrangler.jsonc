@@ -1,0 +1,62 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+
+  // Run Log Connect: a Worker of its own, deployed separately from the site.
+  //
+  //   npm run connect:dev       against the real Strava API, on localhost
+  //   npm run connect:deploy
+  //
+  // It is not part of the Pages project. The site's `functions/` directory ships
+  // with the static bundle and is tied to its deploy; this has a different
+  // lifetime and a different job, and keeping the two apart means a change to
+  // either cannot take the other down.
+  //
+  // It signs in through the **same Strava application** as the command line
+  // tool in `strava/` — one registration, one pair of credentials, in the
+  // repository's `.env`. What differs is what each one asks that application
+  // for: the CLI asks for permission to write, this asks only to read. See
+  // `connect/README.md` for the one place that costs something, which is the
+  // callback domain.
+  "name": "runlog-connect",
+  "main": "worker.ts",
+  "compatibility_date": "2026-08-07",
+
+  // A subdomain of the site rather than the workers.dev address it also
+  // answers on, and the reason is Strava's: an application has exactly one
+  // Authorization Callback Domain, and `runlogapp.com` covers every host under
+  // it. With this service and the titles service both there, one setting serves
+  // both — and neither breaks the next time the other is deployed.
+  "routes": [
+    {
+      "pattern": "connect.runlogapp.com",
+      "custom_domain": true
+    }
+  ],
+
+  // Off. This service handles authorisation codes and tokens, and the one thing
+  // worth never writing to a log is exactly what passes through it.
+  "observability": { "enabled": false },
+
+  "vars": {
+    // Who may start a sign-in and receive the tokens. Whole origins, scheme
+    // included, comma-separated — no wildcards. The Vite dev server is in here
+    // so the feature can be worked on locally; take it out for a deployment
+    // that should only ever serve the live site.
+    "ALLOWED_ORIGINS": "https://runlogapp.com,https://runlog-aul.pages.dev,http://localhost:5173",
+
+    // The Strava application's id — the same one that is in `.env`. Public,
+    // because it appears in the sign-in URL, which is why it is a var and the
+    // secret beside it is not.
+    //
+    // Needed here only for a deployment. `npm run connect:dev` reads both
+    // values out of `.env` instead, so local work needs nothing filled in.
+    "STRAVA_CLIENT_ID": "275681"
+  }
+
+  // STRAVA_CLIENT_SECRET is set out of band and never appears in this file:
+  //
+  //   npm run connect:secret
+  //
+  // Locally it is copied from `.env` into connect/.dev.vars, which is
+  // gitignored and rewritten on every `npm run connect:dev`.
+}

@@ -5,6 +5,7 @@ import { itemForFile } from "@/library/import";
 import { RunList } from "@/library/RunList";
 import { BrandMark } from "@/shell/BrandMark";
 import { ThemeToggle } from "@/shell/ThemeToggle";
+import { ConnectStrava } from "@/connect/ConnectStrava";
 import { SourceGuide } from "./SourceGuide";
 import { ArchivePicker } from "./ArchivePicker";
 import { Benefits } from "./Benefits";
@@ -47,6 +48,12 @@ import styles from "./DropZone.module.css";
  * plainly on the screen where a runner hands over their data — it is the last
  * section for that reason. Nothing about a run leaves at all unless the reader
  * switches on the weather lookup, and that sends a rounded coordinate.
+ *
+ * The Strava button under the demo is the one route in that involves anybody
+ * else, and it is placed and worded accordingly: below the two that do not,
+ * with what it can and cannot do in the line beneath it. It asks for permission
+ * to read and nothing more, and the runs themselves come from Strava to this
+ * browser rather than through a server — see `src/connect/`.
  */
 
 export function DropZone() {
@@ -264,6 +271,14 @@ export function DropZone() {
                     exactly the way yours would be.
                   </p>
                 </div>
+
+                {/* The way in for somebody with no file to find.
+                    Under the demo rather than beside the box: connecting an
+                    account is a bigger thing to ask than reading a file, and it
+                    should not be the first thing this page asks for. Renders
+                    nothing at all unless this build has a sign-in service
+                    configured — see connect/config.ts. */}
+                <ConnectStrava />
 
                 {/* The third route, still at the weight this layout gives an
                     alternative: small print with the verb underlined. */}

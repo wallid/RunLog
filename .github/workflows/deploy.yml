@@ -26,6 +26,13 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+        env:
+          # Where the Strava sign-in service lives. Set as a repository
+          # *variable* (Settings → Secrets and variables → Actions → Variables),
+          # not a secret: it is a public URL that ends up in the bundle.
+          # Unset, it is an empty string and the site ships without the Strava
+          # button at all — see connect/README.md.
+          VITE_CONNECT_URL: ${{ vars.VITE_CONNECT_URL }}
       # `--branch` is not optional here. Left off, wrangler infers the branch
       # from git, and a checkout in Actions is a detached HEAD — so the upload
       # can be filed as a preview deployment while the job still reports

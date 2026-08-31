@@ -9,6 +9,8 @@ import { useSettingsStore } from "./settingsStore";
 import { useLibraryStore } from "./libraryStore";
 import { getRunBlob } from "@/library/db";
 import { fetchRunWeather } from "@/weather/openMeteo";
+import { stravaBlob, stravaFileName } from "@/parsers/strava/payload";
+import type { StravaPayload } from "@/parsers/strava/types";
 import { importKey } from "@/share/crypto";
 import { fetchSharedRun, SharedRunError } from "@/share/transport";
 import type { ShareChoices } from "@/share/document";
@@ -59,6 +61,15 @@ interface ActivityState {
   /** Opens one run out of the archive currently being chosen from. */
   chooseEntry: (path: string) => Promise<void>;
   loadDemo: () => Promise<void>;
+  /**
+   * Opens a run pulled from Strava.
+   *
+   * The responses are wrapped as the file this run will be kept as and then
+   * handed to the same path an upload takes, so an imported run is parsed,
+   * modelled and filed exactly like one off a watch — see
+   * `parsers/strava/payload`.
+   */
+  loadStravaRun: (payload: StravaPayload) => Promise<void>;
   /** Reads a run back out of the library. */
   openFromLibrary: (id: string) => Promise<void>;
   /**
@@ -156,6 +167,31 @@ export const useActivityStore = create<ActivityState>((set, get) => ({
       });
     } catch (error) {
       set({ status: "error", raw: null, activity: null, error: messageFor(error) });
+    }
+  },
+
+  /**
+   * Opens a run pulled from Strava.
+   *
+   * It is kept, like an upload and unlike the demo: the runner asked for this
+   * particular run of their own, and having to go back to Strava for it every
+   * visit would make the library useless to exactly the people the import was
+   * built for. Re-importing the same run is recognised as a duplicate, because
+   * the bytes it is stored as are the same both times.
+   */
+  loadStravaRun: async (payload) => {
+    const name = payload.activity.name || "Strava run";
+    set({ status: "loading", error: null, fileName: name, choices: null });
+    useSelectionStore.getState().clearAll();
+    try {
+      await ingest(
+        set,
+        stravaFileName(payload.activity.id),
+        async () => stravaBlob(payload),
+        { defaultName: name },
+      );
+    } catch (error) {
+      set({ status: "error", raw: null, activity: null, choices: null, error: messageFor(error) });
     }
   },
 

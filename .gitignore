@@ -12,8 +12,11 @@ coverage
 .env.*
 !.env.example
 
-# Wrangler's local state and temporary files.
+# Wrangler's local state and temporary files. `.dev.vars` holds the Strava
+# application secret for `npm run connect:dev`; only the example is committed.
 .wrangler
+.dev.vars
+connect/.dev.vars
 
 # OS noise
 .DS_Store

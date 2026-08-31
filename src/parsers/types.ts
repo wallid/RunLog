@@ -31,8 +31,19 @@ export interface RawLap {
   totalDistanceM?: number;
 }
 
+/**
+ * Where a run came from.
+ *
+ * The two file formats, and Strava — which is not a file at all but a set of
+ * per-point arrays fetched over an API. It is in the same union because
+ * everything downstream of a `RawActivity` is deliberately source-independent,
+ * and the honest way to add a third supplier is to name it rather than to have
+ * it claim to be a FIT file. See `strava/adapt.ts`.
+ */
+export type ActivitySource = "fit" | "gpx" | "strava";
+
 export interface RawActivity {
-  source: "fit" | "gpx";
+  source: ActivitySource;
   name?: string;
   sport?: string;
   startedAt: Date;

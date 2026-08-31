@@ -24,8 +24,18 @@ import reactHooks from "eslint-plugin-react-hooks";
  */
 export default tseslint.config(
   {
-    // Build output, dependencies and the coverage of a test run are not source.
-    ignores: ["dist/**", "node_modules/**", "coverage/**", "*.tsbuildinfo"],
+    // Build output, dependencies, the coverage of a test run and Wrangler's
+    // scratch directories are not source. `.wrangler` holds a bundled copy of
+    // whichever Worker was last run locally, which is this project's own code
+    // already linted in its readable form — and unreadable to the typed rules,
+    // since no tsconfig covers a temporary file.
+    ignores: [
+      "dist/**",
+      "node_modules/**",
+      "coverage/**",
+      "*.tsbuildinfo",
+      "**/.wrangler/**",
+    ],
   },
 
   js.configs.recommended,
@@ -69,7 +79,20 @@ export default tseslint.config(
 
   {
     // Node's globals, not the browser's: these run under vitest or bare node.
-    files: ["**/*.config.{ts,js}", "scripts/**/*.mjs", "functions/**/*.ts"],
+    files: [
+      "**/*.config.{ts,js}",
+      "scripts/**/*.mjs",
+      "connect/**/*.mjs",
+      "functions/**/*.ts",
+    ],
     languageOptions: { globals: { ...globals.node } },
+  },
+
+  {
+    // Plain Node scripts, outside any tsconfig. The typed rules cannot run on a
+    // file the TypeScript project service does not know about, and adding one
+    // to a forty-line launcher would be paying a project file for nothing.
+    files: ["**/*.mjs"],
+    ...tseslint.configs.disableTypeChecked,
   },
 );

@@ -1,0 +1,19 @@
+{
+  // The Connect service's own compilation.
+  //
+  // Nothing here imports from `src`, and that is deliberate: this is a separate
+  // application that happens to live in the same repository. It shares the
+  // root's strictness and nothing else.
+  //
+  // `DOM` supplies `Request`, `Response`, `crypto.subtle`, `btoa` and `atob` —
+  // all of which a Worker has under the same names. It is close enough for a
+  // service this small, and it avoids a dependency on the Workers types package
+  // for four globals.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["vitest/globals"],
+    "noEmit": true
+  },
+  "include": ["../connect"]
+}

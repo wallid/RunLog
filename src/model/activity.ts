@@ -1,3 +1,4 @@
+import type { ActivitySource } from "@/parsers/types";
 import type { RunWeather } from "./weather";
 import type { RunAnnotation } from "./annotations";
 
@@ -242,7 +243,7 @@ export interface ActivitySummary {
 
 export interface DerivedActivity {
   id: string;
-  source: "fit" | "gpx";
+  source: ActivitySource;
   name?: string;
   sport?: string;
   startedAt: Date;

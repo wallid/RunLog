@@ -28,7 +28,7 @@
  * do on a runner's behalf.
  */
 
-import type { RawActivity, RawSample } from "@/parsers/types";
+import type { ActivitySource, RawActivity, RawSample } from "@/parsers/types";
 import type { RunAnnotation } from "@/model/annotations";
 import { sanitizeAnnotations } from "@/model/annotations";
 import type { RunWeather } from "@/model/weather";
@@ -68,7 +68,7 @@ export interface ShareDocument {
   createdAt: string;
   choices: ShareChoices;
   run: {
-    source: "fit" | "gpx";
+    source: ActivitySource;
     name?: string;
     sport?: string;
     /** ISO; `RawActivity.startedAt` is a Date and JSON has no such thing. */
@@ -284,7 +284,11 @@ export function readShareDocument(value: unknown): SharedRun | null {
 
   const run = document.run;
   if (typeof run !== "object" || run === null) return null;
-  if (run.source !== "fit" && run.source !== "gpx") return null;
+  // A superset of what any share in the wild contains: only a file has ever
+  // been shareable, so "strava" cannot appear in a document written before
+  // this line existed. Widened here rather than left out so that the wire
+  // format does not force a Strava-sourced run to claim it was a FIT file.
+  if (run.source !== "fit" && run.source !== "gpx" && run.source !== "strava") return null;
 
   const startedAt = new Date(String(run.startedAt));
   if (Number.isNaN(startedAt.getTime())) return null;

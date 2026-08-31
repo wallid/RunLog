@@ -7,12 +7,15 @@
   "license": "MIT",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && tsc -p connect/tsconfig.json && vite build",
     "preview": "vite preview",
     "deploy": "npm run build && wrangler pages deploy dist",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "eslint src",
+    "lint": "eslint src connect",
+    "connect:dev": "node connect/dev.mjs",
+    "connect:deploy": "wrangler deploy -c connect/wrangler.jsonc",
+    "connect:secret": "wrangler secret put STRAVA_CLIENT_SECRET -c connect/wrangler.jsonc",
     "screenshots": "npm run build && node scripts/screenshots.mjs"
   },
   "dependencies": {

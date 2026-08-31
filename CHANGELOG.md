@@ -25,6 +25,34 @@ footer.
 
 ### Added
 
+**Runs can be pulled from Strava instead of hunting for the file.** The landing
+page offers "Connect with Strava" under the demo button; connecting lists your
+recent runs and picking one reads it exactly as an upload is read — same
+parsing, same model, same fifty-odd cards — and files it in the library, so
+reopening it later never touches Strava again.
+
+What it asks for is `activity:read_all` and nothing else: it never posts, edits
+or deletes, and no code in it calls an endpoint that could. It signs in through
+a Strava application that is also used by a separate command line tool of the
+maintainer's, which *does* rewrite titles — Strava grants permission per
+application rather than per request, so that is a claim about what this does and
+not a guarantee about what it could do. A second Strava registration would make
+it one; `docs/PRIVACY.md` says so plainly either way.
+
+Your runs do not pass through this project. Strava's API allows a browser to
+call it directly, so the activity list and the per-point streams go from
+strava.com to your tab. The one request that goes elsewhere is trading the
+sign-in for a token, which needs an application secret a web page cannot hold;
+that is `connect/`, a Worker of its own with no database, no cookie and no log
+of what anybody opened. The tokens come back in the URL fragment — never sent to
+a server — and are wiped from the address bar as soon as the page reads them.
+
+The feature is absent unless a build is told where that service lives
+(`VITE_CONNECT_URL`), which keeps a fork or a local checkout from offering to
+connect accounts through somebody else's deployment. Setup is in
+`connect/README.md`; the full account of what leaves is in `docs/PRIVACY.md`.
+
+
 **There is a dark mode, and it is a second palette rather than the first one
 dimmed.** The page now follows whatever the machine is set to, and follows it as
 it changes — most laptops and phones turn dark in the evening, and now so does

@@ -21,6 +21,8 @@
  * see deleteRun and clearRuns, both reachable from the interface.
  */
 
+import type { ActivitySource } from "@/parsers/types";
+
 const DB_NAME = "runlog";
 const DB_VERSION = 1;
 const RUNS = "runs";
@@ -33,7 +35,7 @@ export interface RunSummary {
   /** What to call it: the recorded name, or the day lifted out of the file name. */
   name: string;
   fileName: string;
-  source: "fit" | "gpx";
+  source: ActivitySource;
   /** Epoch milliseconds. A Date does not survive a structured clone unchanged
    *  in a way worth relying on across schema versions. */
   startedAt: number;

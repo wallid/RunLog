@@ -4,7 +4,7 @@ Your activity file is read in the browser and never uploaded. Nothing about a
 run is sent anywhere unless you ask for it — and there is now exactly one thing
 you can ask for that sends the run itself, which is sharing it.
 
-Three things talk to a server, all narrow, none of them on by default. This
+Four things talk to a server, all narrow, none of them on by default. This
 document is the long version of that list.
 
 Crash reporting used to be a third, and the only one that was on by default.
@@ -108,6 +108,52 @@ draws it never reads a position.
 The whole server side is two small files, [`functions/api/share/`](../functions/api/share/)
 and [`server/share.ts`](../server/share.ts), and the encryption is
 [`src/share/crypto.ts`](../src/share/crypto.ts).
+
+## Connecting Strava is a way in, not a way out
+
+The hard step on the way in is having a file at all. Most runners do not know
+where their watch keeps one, so a run can be pulled from Strava instead — and
+the arrangement is chosen so that connecting an account gives up as little as
+possible.
+
+**It asks only to read.** The permission requested is `activity:read_all` and
+nothing else: no posting, no editing, no deleting, no clubs, no other athletes.
+No code in the page or the service calls a writing endpoint.
+
+That is worded as what it does, not as what it is incapable of, and the
+difference is worth being straight about. The sign-in goes through a Strava
+application that is also used by a separate command line tool of the
+maintainer's, which *does* rewrite titles — and Strava grants permission per
+application, not per request. If you have granted that tool write access, the
+grant belongs to the application both share, and a token issued to the browser
+afterwards can carry it even though the browser never asked. Registering a
+second Strava application for the website alone turns the claim back into a
+guarantee; it is two values in
+[`connect/wrangler.jsonc`](../connect/wrangler.jsonc) and nothing else changes.
+
+**Your runs do not pass through this project's servers.** Strava's API allows a
+browser to call it directly, so the activity list and the per-point streams go
+from strava.com to your tab and stop there. Once a run is in, it is stored in
+this browser like an uploaded file, and reopening it later never touches Strava
+again.
+
+**One request goes somewhere else, and it never carries a run.** Trading the
+sign-in for a token requires an application secret, which a web page cannot
+hold, so a small service does that one call — [`connect/worker.ts`](../connect/worker.ts).
+It has no database, no session store, no cookie and no log of what anybody
+opened. The tokens come back in the URL fragment, which browsers never send to
+a server, and the page wipes them out of the address bar as soon as it reads
+them. They live in this browser's local storage and nowhere else.
+
+**It can be taken back from either end.** "Disconnect" on the page drops the
+tokens and asks Strava to forget the grant; <https://www.strava.com/settings/apps>
+does the same thing from Strava's side and is the authority if the two ever
+disagree. Runs already imported stay in the library, because they are yours —
+they are removed the same way any other stored run is.
+
+Whether the feature exists at all is a build-time decision: a build without
+`VITE_CONNECT_URL` set has no button and no code path to one, which is the
+default for a fork or a local checkout. See [`connect/README.md`](../connect/README.md).
 
 ## The weather lookup is opt-in, and rounded
 

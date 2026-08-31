@@ -1,5 +1,6 @@
 import { defineWidget } from "../contract";
 import type { DerivedActivity, MetricType, Sample } from "@/model/activity";
+import type { ActivitySource } from "@/parsers/types";
 import { ProportionBars } from "@/viz/primitives";
 import { formatPercent } from "@/lib/format";
 import { LAB_IS_PROVISIONAL, RESEARCH } from "../labHelpers";
@@ -45,7 +46,19 @@ interface Result {
   maxHrIsEstimated: boolean;
   hasCalories: boolean;
   warnings: string[];
-  source: "fit" | "gpx";
+  source: ActivitySource;
+}
+
+/**
+ * What to call the thing the measurements came out of.
+ *
+ * "This FIT file" was fine while there were only files. A run fetched from
+ * Strava is a set of arrays over an API, and calling it a STRAVA file would be
+ * the one sentence on this card that was not true — which is not a thing this
+ * card, of all of them, can afford.
+ */
+function sourceLabel(source: ActivitySource): string {
+  return source === "strava" ? "Strava recording" : `${source.toUpperCase()} file`;
 }
 
 /** The per-second series a reader would expect a running watch to record. */
@@ -126,7 +139,7 @@ export const dataConfidenceWidget = defineWidget<Result>({
 
     const observations = [
       {
-        text: `This ${result.source.toUpperCase()} file carries ${recorded.length} of the ${result.rows.length} per-second measurements the page looks for, ${complete.length} of them across at least ${formatPercent(USABLE_COVERAGE)} of the run.`,
+        text: `This ${sourceLabel(result.source)} carries ${recorded.length} of the ${result.rows.length} per-second measurements the page looks for, ${complete.length} of them across at least ${formatPercent(USABLE_COVERAGE)} of the run.`,
       },
       {
         text: `Not present at all: ${result.absent.join(", ")}.`,
